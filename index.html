@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>CeyCaff Shift Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one column — week switcher, week total, shift list, add form, settings */
+:root{--bg:#f6f4f4;--card:#fff;--fg:#111012;--muted:#625a5b;--line:#ded7d7;--accent:#c1121f;--on:#fff;--bad:#a30f1a;
+--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0c;--card:#161618;--fg:#f5f2f2;--muted:#aaa0a0;--line:#333034;--accent:#e5383b;--on:#fff;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0c;--card:#161618;--fg:#f5f2f2;--muted:#aaa0a0;--line:#333034;--accent:#e5383b;--on:#fff;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body);padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:520px;margin:0 auto;display:grid;gap:16px}
+h1,h2{font-family:var(--display);margin:0}h1{font-size:28px}h2{font-size:18px}
+p{margin:0}.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+select{-webkit-appearance:auto;appearance:auto}textarea{height:auto}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.two>*{min-width:0}
+label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+input,select,textarea{display:block;-webkit-appearance:none;appearance:none;margin:0;max-width:100%;height:46px;width:100%;min-width:0;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;min-height:44px}
+button{font:600 15px var(--body);min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button.del{color:var(--bad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.total{font:700 40px/1.1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:6px;overflow-wrap:anywhere}
+.when{font-variant-numeric:tabular-nums}
+summary{cursor:pointer;font-weight:600;min-height:32px}details>div{display:grid;gap:12px;margin-top:12px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+header{display:grid;gap:12px;border-bottom:4px solid var(--accent);padding-bottom:16px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats div{border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.stats div{display:flex!important;flex-direction:column;justify-content:space-between;gap:4px}.two label{align-content:end}
+.stats strong{display:block;font:700 20px var(--display);font-variant-numeric:tabular-nums}
+h3{margin:0;font-size:14px}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.chart button{display:grid;grid-template-rows:18px 110px 18px;gap:4px;padding:0;border:0;background:none;font:12px var(--body);color:var(--muted);text-align:center;min-width:0;border-radius:4px}
+.plot{display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.bar{width:70%;max-width:28px;background:var(--accent);border-radius:4px 4px 0 0}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:8px}
+
+/* modern layer */
+body{padding-bottom:110px}
+.card{border-radius:20px;padding:18px;box-shadow:0 8px 24px rgb(0 0 0/.07)}
+input,select,textarea{border-radius:12px}
+button{border-radius:999px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:0;padding:0}
+header>div:first-child{min-width:0}
+.icon{width:44px;height:44px;flex:none;padding:0;display:grid;place-items:center}
+.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#payBtn{width:100%}
+.hero{background:linear-gradient(135deg,#0c0a0b 35%,#8f0d17);color:#fff;border-radius:16px;padding:18px}
+.hero .total{color:#fff}.hero .muted{color:#eadfe0}
+#prev,#next{width:44px;padding:0}
+.stats div{border-radius:14px;background:var(--bg);border:0}
+.bar{border-radius:6px 6px 0 0}.chart button{border-radius:6px}
+#fab{position:fixed;right:max(20px,calc(50% - 260px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:60px;height:60px;box-shadow:0 8px 24px rgb(0 0 0/.35);z-index:5}
+#fab svg{width:28px;height:28px}
+button.main.icon{border-radius:50%}
+dialog{width:min(520px,calc(100% - 24px));max-height:90%;overflow:auto;padding:0;border:0;background:none;color:var(--fg)}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+dialog .card{box-shadow:none}
+@media (max-width:360px){input[type=time]{padding-left:6px;padding-right:4px;font-size:15px}dialog .card{padding:14px}}
+#saved{position:fixed;left:16px;bottom:calc(32px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:999px}#saved:empty{display:none}
+input[type=file]{height:auto}
+/* tabs and screen sizes */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.view{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav button{display:grid;justify-items:center;gap:2px;border:0;background:none;color:var(--muted);font-size:12px;padding:6px 2px;border-radius:14px;width:100%;max-width:180px;justify-self:center}
+nav button[aria-current]{color:var(--on);background:var(--accent)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#saved{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+#v-add,#v-set{max-width:560px;width:100%;margin:0 auto}
+@media (min-width:860px){main{max-width:1040px}#v-dash{grid-template-columns:repeat(2,minmax(0,1fr))}#payBtn{justify-self:end;width:auto}}
+h2.page{font-size:22px;border-left:0}#v-add h3,#v-set h3{font-size:16px}
+#v-add,#v-set,.view{margin-top:0}
+@media (min-width:860px){h2.page{width:100%}}
+</style>
+<main>
+<header>
+ <div><h1>CeyCaff Shift Tracker</h1><p class="muted">For everyone. Note your shifts and see your hours.</p></div>
+ <button type="button" class="icon" id="theme"></button>
+</header>
+
+
+
+<h2 class="page" id="pageTitle">Dashboard</h2>
+<div class="view" id="v-dash">
+<section class="card" aria-label="Week">
+ <div class="row"><button id="prev" aria-label="Previous week">←</button><strong id="range"></strong><button id="next" aria-label="Next week">→</button></div>
+ <div class="hero"><div class="total" id="total"></div><p class="muted" id="sub"></p></div>
+ <ul id="list"></ul>
+ <button id="today">Go to this week</button>
+</section>
+
+
+
+<section class="card">
+ <h2>Analysis</h2>
+ <div class="stats" id="stats"></div>
+ <h3>Hours per day, selected week</h3><div class="chart" id="days"></div>
+ <h3>Hours per week, last 8 weeks to selected</h3><div class="chart" id="weeks"></div>
+ <p class="muted" id="tip" role="status">Tap a bar to see its details.</p>
+</section>
+
+
+
+
+
+</div>
+<div class="view" id="v-add" hidden>
+<form class="card" id="form">
+ <div class="row"><h3 id="formTitle">Shift details</h3><button type="button" id="cancel" hidden>Cancel</button></div>
+ <label>Date<input type="date" id="date" required></label>
+ <div class="two"><label>Start<input type="time" id="start" required></label><label>Finish<input type="time" id="end" required></label></div>
+ <label>Unpaid break (minutes)<input type="number" id="brk" min="0" step="1" value="0" inputmode="numeric"></label>
+ <input type="hidden" id="own">
+ <label>Workplace or role (optional)<input id="place" maxlength="60"></label>
+ <label>Note (optional)<input id="note" maxlength="120"></label>
+ <p class="muted" id="msg" role="status"></p>
+ <button class="main" id="save">Save shift</button>
+ </form>
+</div>
+<div class="view" id="v-set" hidden>
+<form class="card" id="payBox">
+ <h3>Pay</h3>
+ <div class="two"><label>Default hourly pay<input type="number" id="rate" min="0" step="0.01" inputmode="decimal"></label><label>Currency symbol<input id="cur" maxlength="4"></label></div>
+ <p class="muted">Used to estimate your pay before tax.</p>
+ <button class="main">Save settings</button>
+</form>
+<section class="card"><h2>Week</h2>
+ <label>Week starts on<select id="first"><option value="1">Monday</option><option value="0">Sunday</option><option value="6">Saturday</option></select></label>
+</section>
+<section class="card"><h2>Back up or move your shifts</h2>
+ <p class="muted">Shifts are saved only in this browser. Download a backup file to keep them safe. To restore or move them, choose that file.</p>
+ <button type="button" class="main" id="download">Download backup file</button>
+ <label>Restore from a backup file<input type="file" id="file" accept=".json,application/json"></label>
+ <textarea id="data" rows="4" aria-label="Backup text" readonly hidden></textarea>
+ <p class="muted" id="bmsg" role="status"></p>
+</section>
+</div>
+<p class="muted" id="saved" role="status"></p>
+<footer>This page is built by <strong>Shehan Serasingha</strong></footer>
+</main>
+<nav aria-label="Main"><button type="button" data-tab="dash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M12 20V4M20 20v-6"/></svg><span>Dashboard</span></button><button type="button" data-tab="add"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add shift</span></button><button type="button" data-tab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button></nav>
+
+
+<script>
+const $=id=>document.getElementById(id), KEY="myshifts.v1";
+let S={shifts:[],rate:"",cur:"£",first:1}, canSave=true, editing=null, armed=null;
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const weekStart=d=>add(d,-((d.getDay()-S.first+7)%7));
+const mins=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const span=(a,b)=>(mins(b)-mins(a)+1440)%1440;
+const worked=s=>span(s.start,s.end)-s.brk;
+const hm=m=>Math.floor(m/60)+"h "+pad(m%60)+"m";
+const rateOf=s=>parseFloat(s.own)>0?parseFloat(s.own):parseFloat(S.rate)||0;
+const sum=a=>a.reduce((n,s)=>n+worked(s),0), pay=a=>a.reduce((n,s)=>n+worked(s)/60*rateOf(s),0);
+const money=n=>S.cur+n.toFixed(2);
+const between=(a,b)=>S.shifts.filter(s=>s.date>=iso(a)&&s.date<=iso(b));
+function chart(id,items){const max=Math.max(1,...items.map(i=>i.m));$(id).replaceChildren(...items.map(i=>{
+ const b=el("button");b.type="button";const text=i.full+": "+hm(i.m)+(i.p>0?", about "+money(i.p):"");b.title=text;b.setAttribute("aria-label",text);
+ const plot=el("span",null,"plot"),bar=el("span",null,"bar");bar.style.height=(i.m/max*100)+"%";plot.append(bar);
+ b.append(el("span",i.m?String(Math.round(i.m/6)/10):""),plot,el("span",i.label));
+ b.onclick=b.onmouseenter=b.onfocus=()=>$("tip").textContent=text;return b}))}
+function analysis(){
+ const f=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+ chart("days",[0,1,2,3,4,5,6].map(n=>{const d=add(view,n),a=between(d,d);return{m:sum(a),p:pay(a),label:d.toLocaleDateString("en-GB",{weekday:"short"}),full:f(d)}}));
+ chart("weeks",[7,6,5,4,3,2,1,0].map(n=>{const d=add(view,-7*n),a=between(d,add(d,6));return{m:sum(a),p:pay(a),label:String(d.getDate())+"/"+(d.getMonth()+1),full:"Week of "+f(d)}}));
+ const mid=add(view,3),month=between(new Date(mid.getFullYear(),mid.getMonth(),1),new Date(mid.getFullYear(),mid.getMonth()+1,0));
+ const name=mid.toLocaleDateString("en-GB",{month:"long"}),p=pay(month);
+ $("stats").replaceChildren(...[[name+" hours",hm(sum(month))],[name+" pay before tax",p>0?money(p):"Add pay rate"],[name+" shifts",String(month.length)],["Average shift",month.length?hm(Math.round(sum(month)/month.length)):"–"]].map(([k,v])=>{const d=el("div");d.append(el("span",k,"muted"),el("strong",v));return d}));
+ $("tip").textContent="Tap a bar to see its details.";
+}
+const valid=s=>s&&typeof s.id==="string"&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&/^\d\d:\d\d$/.test(s.start)&&/^\d\d:\d\d$/.test(s.end)&&Number.isFinite(s.brk)&&s.brk>=0;
+function clean(o){if(!o||!Array.isArray(o.shifts)||!o.shifts.every(valid))throw 0;
+ return{shifts:o.shifts,rate:String(o.rate??""),cur:String(o.cur??"£"),first:[0,1,6].includes(o.first)?o.first:1}}
+try{const r=localStorage.getItem(KEY);if(r)S=clean(JSON.parse(r))}catch(e){canSave=false}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){canSave=false}}
+let view=weekStart(new Date());
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+ const from=iso(view),to=iso(add(view,6));
+ const f=d=>d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+ $("range").textContent=f(view)+" – "+f(add(view,6));
+ const week=S.shifts.filter(s=>s.date>=from&&s.date<=to).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+ const t=sum(week),p=pay(week);
+ $("total").textContent=hm(t);
+ $("sub").textContent=week.length+(week.length===1?" shift":" shifts")+(p>0?" · about "+money(p)+" before tax":"")+(canSave?"":" · Saving is blocked in this browser, so shifts will be lost when you close the page");
+ const ul=$("list");ul.replaceChildren();
+ if(!week.length)ul.append(el("li","No shifts this week. Tap Add shift to add one.","muted"));
+ for(const s of week){
+  const li=el("li");
+  const top=el("div",null,"row when");
+  top.append(el("strong",parse(s.date).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"})),el("span",s.start+" – "+s.end+(s.end<s.start?" (next day)":"")));
+  const info=[hm(worked(s)),s.brk?s.brk+" min break":"",parseFloat(s.own)>0?money(parseFloat(s.own))+" an hour":"",s.place,s.note].filter(Boolean).join(" · ");
+  const acts=el("div",null,"acts");
+  const ed=el("button","Edit"),del=el("button",armed===s.id?"Tap again to delete":"Delete","del");
+  ed.onclick=()=>startEdit(s);
+  del.onclick=()=>{if(armed!==s.id){armed=s.id;render();return}S.shifts=S.shifts.filter(x=>x.id!==s.id);armed=null;if(editing===s.id)reset();persist();render()};
+  acts.append(ed,del);li.append(top,el("div",info,"muted"),acts);ul.append(li);
+ }
+ analysis();
+}
+function startEdit(s){editing=s.id;for(const k of["date","start","end","brk","own","place","note"])$(k).value=s[k]??"";
+ $("formTitle").textContent="Edit shift";$("save").textContent="Save changes";$("cancel").hidden=false;$("msg").textContent="";tab("add")}
+function reset(){editing=null;$("form").reset();$("date").value=iso(new Date());$("formTitle").textContent="Shift details";$("save").textContent="Save shift";$("cancel").hidden=true}
+$("form").onsubmit=e=>{e.preventDefault();
+ const s={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:$("date").value,start:$("start").value.slice(0,5),end:$("end").value.slice(0,5),brk:Math.round(Number($("brk").value)||0),own:$("own").value,place:$("place").value.trim(),note:$("note").value.trim()};
+ if(s.start===s.end){$("msg").textContent="Start and finish are the same. Change one of them.";return}
+ if(s.brk>=span(s.start,s.end)){$("msg").textContent="The break is as long as the shift. Enter a shorter break.";return}
+ S.shifts=S.shifts.filter(x=>x.id!==s.id).concat(s);persist();view=weekStart(parse(s.date));reset();$("msg").textContent="";tab("dash");render();toast(canSave?"Shift saved":"Shift added, but this browser cannot keep it")};
+let timer;function toast(t){$("saved").textContent=t;clearTimeout(timer);timer=setTimeout(()=>$("saved").textContent="",2500)}
+$("cancel").onclick=()=>{reset();$("msg").textContent="";tab("dash")};
+$("prev").onclick=()=>{view=add(view,-7);render()};
+$("next").onclick=()=>{view=add(view,7);render()};
+$("today").onclick=()=>{view=weekStart(new Date());render()};
+const root=document.documentElement,media=matchMedia("(prefers-color-scheme: dark)");
+const isDark=()=>(root.dataset.theme||(media.matches?"dark":"light"))==="dark";
+const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+const SUN=svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
+const MOON=svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
+const label=()=>{const t=isDark()?"Switch to light mode":"Switch to dark mode";$("theme").innerHTML=isDark()?SUN:MOON;$("theme").title=t;$("theme").setAttribute("aria-label",t)};
+try{const t=localStorage.getItem(KEY+".theme");if(t)root.dataset.theme=t}catch(e){}
+$("theme").onclick=()=>{root.dataset.theme=isDark()?"light":"dark";try{localStorage.setItem(KEY+".theme",root.dataset.theme)}catch(e){}label()};
+media.addEventListener("change",label);new MutationObserver(label).observe(root,{attributeFilter:["data-theme"]});label();
+function tab(t){for(const k of["dash","add","set"])$("v-"+k).hidden=k!==t;
+ document.querySelectorAll("nav button").forEach(b=>b.dataset.tab===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));$("pageTitle").textContent={dash:"Dashboard",add:editing?"Edit shift":"Add shift",set:"Settings"}[t];window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.tab!=="add"&&editing){reset();$("msg").textContent=""}tab(b.dataset.tab)});
+$("payBox").onsubmit=e=>{e.preventDefault();toast(canSave?"Settings saved":"This browser cannot keep settings")};
+tab("dash");
+$("rate").value=S.rate;$("cur").value=S.cur;$("first").value=S.first;
+for(const k of["rate","cur"])$(k).oninput=()=>{S[k]=$(k).value;persist();render()};
+$("first").onchange=()=>{S.first=Number($("first").value);view=weekStart(add(view,3));persist();render()};
+const dl=window.claude&&window.claude.use?window.claude.use("downloads").catch(()=>null):null;
+const say=t=>$("bmsg").textContent=t;
+function showText(t){const box=$("data");box.hidden=false;box.value=t;box.select();say("This view cannot save files. Copy the text below into a file ending in .json.")}
+$("download").onclick=async()=>{const t=JSON.stringify(S),name="my-shifts-"+iso(new Date())+".json";say("");
+ if(dl){const d=await dl;if(!d)return showText(t);
+  try{await d.save({filename:name,data:t});say("Backup saved: "+name)}
+  catch(e){if(e.code==="declined")say("Download cancelled.");else if(e.code==="rate_limited")say("Please wait a moment and try again.");else showText(t)}
+  return}
+ const url=URL.createObjectURL(new Blob([t],{type:"application/json"})),a=el("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);say("Check your downloads for "+name)};
+$("file").onchange=async()=>{const f=$("file").files[0];if(!f)return;
+ try{const o=clean(JSON.parse(await f.text()));
+  const m=new Map(S.shifts.map(s=>[s.id,s]));o.shifts.forEach(s=>m.set(s.id,s));S={...o,shifts:[...m.values()]};
+  persist();$("rate").value=S.rate;$("cur").value=S.cur;$("first").value=S.first;view=weekStart(new Date());render();say("Restored "+o.shifts.length+(o.shifts.length===1?" shift.":" shifts."))}
+ catch(e){say("That file is not a backup from this app. Choose a my-shifts .json file.")}
+ $("file").value=""};
+reset();render();
+</script>
+</body>
+</html>
